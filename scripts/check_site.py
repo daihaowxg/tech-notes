@@ -6,10 +6,13 @@
 2. Frontmatter 底线：所有内容页须有非空 title；普通笔记页须有 date
 3. Markdown 底线：禁用旧版 Docsy 短代码；检查中文加粗 ** 边界（源码 + 渲染 HTML）
 4. Mermaid 安全边界：禁止嵌套 subgraph、禁止跨子图多连线或双向/回环连线
-5. 隔离生产构建 + HTML 审计：默认构建到 /tmp/tech-notes-prod（不污染 public/），检查构建警告、裸 **、站内断链与断锚
+5. 公开脱敏底线：拦截敏感/本地文件（.env、密钥、*.local.md、*.plist）、私钥头、常见 Token、私网 IPv4 与宿主机用户路径
+6. 隔离生产构建 + HTML 审计：默认构建到 /tmp/tech-notes-prod（不污染 public/），检查构建警告、裸 **、站内断链与断锚
 
 行内豁免语法（仅用于有明确理由和到期日的特例）：
 <!-- check-site:ignore <rule-id> reason=<原因> expires=YYYY-MM-DD -->
+或注释形式（YAML / 脚本）：
+# check-site:ignore <rule-id> reason=<原因> expires=YYYY-MM-DD
 """
 
 from __future__ import annotations
@@ -28,7 +31,7 @@ from pathlib import Path
 from urllib.parse import unquote, urlparse
 
 IGNORE_RE = re.compile(
-    r"<!--\s*check-site:ignore\s+([a-z0-9/_-]+)\s+reason=(.+?)\s+expires=(\d{4}-\d{2}-\d{2})\s*-->"
+    r"(?:<!--|#)\s*check-site:ignore\s+([a-z0-9/_-]+)\s+reason=(.+?)\s+expires=(\d{4}-\d{2}-\d{2})(?:\s*-->)?"
 )
 FRONTMATTER_RE = re.compile(r"\A---\r?\n(.*?)\r?\n---(?:\r?\n|\Z)", re.S)
 FENCE_RE = re.compile(r"^\s*(`{3,}|~{3,})")
@@ -41,6 +44,36 @@ MERMAID_EDGE_RE = re.compile(
     r"^\s*([A-Za-z0-9_-]+)(?:\[[^\]]*\]|\([^)]*\)|\{[^}]*\})?\s*"
     r"(<-->|<-\.->|<==>|-->|-\.->|==>|---)\s*(?:\|[^|]*\|\s*)?([A-Za-z0-9_-]+)"
 )
+FALLBACK_IGNORED_DIRS = {".git", ".idea", ".scratch", ".vscode", "node_modules", "public", "resources"}
+FORBIDDEN_FILENAMES = {".env", ".env.local", ".env.production", ".env.development"}
+FORBIDDEN_SUFFIXES = {".pem", ".key", ".p12", ".jks", ".pfx", ".plist"}
+SECRET_PATTERNS: list[tuple[str, re.Pattern[str], str]] = [
+    (
+        "security/private-key",
+        re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH |DSA |PGP )?PRIVATE KEY-----"),
+        "检测到私钥内容片段",
+    ),
+    (
+        "security/token",
+        re.compile(
+            r"\b(?:ghp_[A-Za-z0-9]{20,}|gho_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}"
+            r"|AKIA[0-9A-Z]{16}|sk-[A-Za-z0-9]{20,}|xox[baprs]-[A-Za-z0-9-]{10,})\b"
+        ),
+        "检测到疑似明文 Token / Access Key",
+    ),
+]
+PRIVATE_IPV4_RE = re.compile(
+    r"(?<![0-9.])("
+    r"10(?:\.(?:25[0-5]|2[0-4]\d|1?\d?\d)){3}"
+    r"|172\.(?:1[6-9]|2\d|3[01])(?:\.(?:25[0-5]|2[0-4]\d|1?\d?\d)){2}"
+    r"|192\.168(?:\.(?:25[0-5]|2[0-4]\d|1?\d?\d)){2}"
+    r")(?![0-9.])"
+)
+HOST_PATH_RE = re.compile(
+    r"(?:(?<![A-Za-z0-9_])/(?:Users|home)/([A-Za-z0-9._-]+)/|"
+    r"(?<![A-Za-z0-9_])[A-Za-z]:\\Users\\([A-Za-z0-9._-]+)\\)"
+)
+PLACEHOLDER_USERS = {"user", "username", "your-name", "yourname", "example", "alice", "bob"}
 
 
 @dataclass
@@ -356,6 +389,113 @@ def check_mermaid_diagrams(root: Path, md_files: list[Path], today: dt.date) -> 
     return issues
 
 
+def iter_candidate_repo_files(root: Path) -> list[Path]:
+    """返回所有可能进入公开仓库的文件（已追踪 + 未忽略的新文件）。"""
+    if (root / ".git").exists():
+        proc = subprocess.run(
+            ["git", "ls-files", "--cached", "--others", "--exclude-standard", "-z"],
+            cwd=root,
+            capture_output=True,
+        )
+        if proc.returncode == 0:
+            files: list[Path] = []
+            for entry in proc.stdout.split(b"\x00"):
+                if not entry:
+                    continue
+                path = root / entry.decode("utf-8", errors="surrogateescape")
+                if path.is_file():
+                    files.append(path)
+            return sorted(files)
+
+    files = []
+    for dirpath, dirnames, filenames in os.walk(root):
+        dirnames[:] = sorted(d for d in dirnames if d not in FALLBACK_IGNORED_DIRS)
+        for filename in sorted(filenames):
+            if filename == "AGENTS.local.md":
+                continue
+            files.append(Path(dirpath) / filename)
+    return files
+
+
+def check_public_hygiene(root: Path, today: dt.date) -> list[Issue]:
+    issues: list[Issue] = []
+    self_script = Path(__file__).resolve()
+
+    for path in iter_candidate_repo_files(root):
+        rel = path.relative_to(root).as_posix()
+        name = path.name
+
+        if (
+            name in FORBIDDEN_FILENAMES
+            or (name.startswith(".env.") and name != ".env.example")
+            or name.endswith(".local.md")
+            or path.suffix.lower() in FORBIDDEN_SUFFIXES
+        ):
+            issues.append(
+                Issue(
+                    rule="security/forbidden-file",
+                    location=rel,
+                    message=f"禁止将本机覆盖配置、环境实值或密钥/服务文件纳入公开仓库：{name}",
+                    fix="移除该文件或将其加入 .gitignore（模板文件请使用脱敏的 *.example.* 命名）。",
+                )
+            )
+            continue
+
+        if path.resolve() == self_script or rel == "scripts/check_site.py":
+            continue
+
+        raw = path.read_bytes()
+        if b"\x00" in raw[:4096]:
+            continue
+        try:
+            text = raw.decode("utf-8")
+        except UnicodeDecodeError:
+            continue
+
+        for lineno, line in enumerate(text.splitlines(), start=1):
+            loc = f"{rel}:{lineno}"
+            ignored, ignore_issues = parse_line_ignore(line, today, loc)
+            issues.extend(ignore_issues)
+
+            for rule_id, pattern, desc in SECRET_PATTERNS:
+                if rule_id not in ignored and pattern.search(line):
+                    issues.append(
+                        Issue(
+                            rule=rule_id,
+                            location=loc,
+                            message=desc,
+                            fix="删除真实密钥或凭据，改用环境变量或明显占位符。",
+                        )
+                    )
+
+            if "security/private-ip" not in ignored:
+                ip_match = PRIVATE_IPV4_RE.search(line)
+                if ip_match:
+                    issues.append(
+                        Issue(
+                            rule="security/private-ip",
+                            location=loc,
+                            message=f"检测到疑似内网 IPv4 地址：{ip_match.group(1)}",
+                            fix="替换为 127.0.0.1 或 RFC 5737 示例网段（如 192.0.2.10），或添加 check-site:ignore 豁免并说明理由。",
+                        )
+                    )
+
+            if "security/host-path" not in ignored:
+                for hp in HOST_PATH_RE.finditer(line):
+                    username = (hp.group(1) or hp.group(2) or "").lower()
+                    if username and username not in PLACEHOLDER_USERS:
+                        issues.append(
+                            Issue(
+                                rule="security/host-path",
+                                location=loc,
+                                message=f"检测到疑似宿主机绝对用户路径：{hp.group(0)}",
+                                fix="改用相对路径、~ 或 <HOME> 占位符；若确需保留示例请添加 check-site:ignore 豁免。",
+                            )
+                        )
+                        break
+    return issues
+
+
 def run_hugo_build(root: Path, dest: Path) -> list[Issue]:
     env = os.environ.copy()
     env["GOWORK"] = "off"
@@ -549,7 +689,12 @@ def check_rendered_html(dest: Path, base_path: str) -> list[Issue]:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Tech Notes 轻量站点底线校验工具")
-    parser.add_argument("--root", type=Path, default=Path.cwd(), help="仓库根目录（默认当前目录）")
+    parser.add_argument(
+        "--root",
+        type=Path,
+        default=Path(__file__).resolve().parent.parent,
+        help="仓库根目录（默认脚本所属仓库根目录）",
+    )
     parser.add_argument(
         "--dest",
         type=Path,
@@ -559,7 +704,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--static-only",
         action="store_true",
-        help="仅执行配置与 Markdown 静态检查，跳过 Hugo 构建与 HTML 审计",
+        help="仅执行配置、脱敏与 Markdown 静态检查，跳过 Hugo 构建与 HTML 审计",
     )
     args = parser.parse_args(argv)
 
@@ -569,6 +714,7 @@ def main(argv: list[str] | None = None) -> int:
 
     issues.extend(check_hugo_config(root, today))
     issues.extend(check_project_css(root, today))
+    issues.extend(check_public_hygiene(root, today))
 
     md_files = sorted(root.glob("content/**/*.md"))
     for md_path in md_files:
