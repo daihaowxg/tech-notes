@@ -13,6 +13,7 @@
   - 必填：`title`、`date`（推荐 ISO 8601，如 `2026-12-24T16:00:00+08:00`）。
   - 可选：`description`、`tags`、`draft`、`weight`、`aliases`。
   - 不强制章节编号与 `weight`；未写完的草稿可标 `draft: true`（生产构建自动隐藏，本地 `hugo serve -D` 可见）。
+- **标签约定**：每篇笔记保留一个与主题目录同名的主题标签（如 `maven`、`java`），再补 1–2 个稳定的技术标签；避免为一次性表述新建标签。
 - **公开脱敏底线**：本仓库为 Public，禁止写入公司内部域名/IP、内部系统代码片段、账密、Cookie、Token 或未脱敏的业务数据。
 - **Markdown 与组件规范**：
   - 使用 OINK 原生 Markdown 语法（Callout 用 `> [!NOTE]` / `> [!TIP]` / `> [!WARNING]`），不使用旧版 Docsy 短代码。
