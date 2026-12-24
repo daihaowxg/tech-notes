@@ -20,6 +20,7 @@
   - **Mermaid 图表**：不嵌套 `subgraph`，任意两个 `subgraph` 之间最多保留 1 条单向主线；不要在 `hugo.yml` 配置 `params.mermaid.themeVariables`。
   - **数学公式**：支持 KaTeX 行内 `$...$` / `\(...\)` 与块级 `$$...$$` / `\[...\]`；正文出现字面美元符号且同行有多个 `$` 时，使用 `\$` 转义或放进行内代码。
   - **跨页互链**：普通相对/站内 Markdown 链接会在构建期自动生成右侧栏静态反向链接（`backlinks`）；需被跨页锚点引用时给标题加显式 ID（`## 标题 {#custom-id}`）。
+  - **配套代码仓互链**：可运行代码示例统一放在配套公开仓 [tech-labs](https://github.com/daihaowxg/tech-labs)（本地同级目录 `../tech-labs`），按 `<topic>/<slug>/` 镜像笔记路径。笔记指向实验目录用 `https://github.com/daihaowxg/tech-labs/tree/main/<topic>/<slug>`，指向具体文件用 `blob/main/<topic>/<slug>/<file>`；对应实验 `README.md` 回链至 `https://daihaowxg.github.io/tech-notes/notes/<topic>/<slug>/`。
 
 ## 命令与验证
 

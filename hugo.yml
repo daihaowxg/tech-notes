@@ -18,6 +18,7 @@ languages:
       main:
         - { name: 笔记, pageRef: /notes, weight: 10 }
         - { name: 标签, pageRef: /tags, weight: 20 }
+        - { name: 代码, url: https://github.com/daihaowxg/tech-labs, weight: 30 }
 
 markup:
   tableOfContents:

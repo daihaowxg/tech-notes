@@ -1,6 +1,6 @@
 # Tech Notes
 
-个人技术笔记与工程沉淀，基于 Hugo + [OINK](https://oink.pgsty.com/zh/docs/) 构建，自动部署至 [GitHub Pages](https://daihaowxg.github.io/tech-notes/)。
+个人技术笔记与工程沉淀，基于 Hugo + [OINK](https://oink.pgsty.com/zh/docs/) 构建，自动部署至 [GitHub Pages](https://daihaowxg.github.io/tech-notes/)。配套可运行代码示例存放于 [tech-labs](https://github.com/daihaowxg/tech-labs)。
 
 ## 本地预览
 

@@ -23,6 +23,8 @@ public final class RetryBackoff {
 }
 ```
 
+完整可运行实验见配套代码仓：[guide/writing-showcase](https://github.com/daihaowxg/tech-labs/tree/main/guide/writing-showcase)（源码 [RetryBackoff.java](https://github.com/daihaowxg/tech-labs/blob/main/guide/writing-showcase/RetryBackoff.java)）。
+
 ## 2. Mermaid 流程图 {#mermaid-diagram}
 
 单向流程、时序与状态图可直接使用 `mermaid` 代码块：
