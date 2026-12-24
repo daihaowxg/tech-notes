@@ -8,7 +8,7 @@ draft: false
 
 ## 原始疑问与现场 {#original-context}
 
-> 「`./run-step.sh step-01-basic -Pprod -Pdev` 为啥等价于上一条 `-Pdev,prod`，结果仍然是 `prod` 优先？」
+> 「tech-labs 的 `maven/profiles/step-01-basic` 中，`./run-step.sh step-01-basic -Pprod -Pdev` 与 `./run-step.sh step-01-basic -Pdev,prod` 为什么等价，最终都是 `prod` 优先？」
 
 **当时现场**（2026-12-24，macOS）：在 `tech-labs` 的 [maven/profiles/step-01-basic](https://github.com/daihaowxg/tech-labs/tree/main/maven/profiles/step-01-basic) 中依次执行 `-Pdev,prod` 与 `-Pprod -Pdev`（Maven 3.9.9 / JDK 21.0.9），即使把 `-Pdev` 放在命令最后，程序打印的结果依然是 `app.env = prod`、`greeting = Hello from prod`。
 

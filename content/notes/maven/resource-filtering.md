@@ -8,7 +8,7 @@ draft: false
 
 ## 原始疑问与现场 {#original-context}
 
-> 「你在 step 1 当中提到了“src/main/resources/app.properties 开启了资源过滤”，啥叫资源过滤？」
+> 「tech-labs 的 `maven/profiles/step-01-basic` 里，`src/main/resources/app.properties` 开启了资源过滤。Maven 资源过滤是什么？」
 
 **当时现场**（2026-12-24，macOS）：在 `tech-labs` 的 [maven/profiles/step-01-basic](https://github.com/daihaowxg/tech-labs/tree/main/maven/profiles/step-01-basic) 中练习 Maven profiles，本机环境为 Maven 3.9.9、JDK 21.0.9（Temurin）。step 1 的 README 提到 `src/main/resources/app.properties` 开启了资源过滤，用来观察 profile 属性是否生效；此前没系统用过资源过滤，于是追问它的含义。
 
