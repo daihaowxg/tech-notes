@@ -12,12 +12,15 @@
       {{- range $topics }}
       {{- $count := len .RegularPagesRecursive }}
       <article class="td-landing-card">
-        <p class="td-landing-card__meta">{{ $count }} 篇笔记</p>
-        <h3>{{ .Title }}</h3>
+        <div class="td-landing-card__head">
+          <div class="td-landing-card__heading">
+            <h3><a class="td-landing-card__link" href="{{ .RelPermalink }}">{{ .Title }}</a></h3>
+            <p class="td-landing-card__meta">{{ $count }} 篇笔记</p>
+          </div>
+        </div>
         {{- with .Description }}
         <div class="td-landing-card__description"><p>{{ . }}</p></div>
         {{- end }}
-        <a class="td-landing-card__link" href="{{ .RelPermalink }}">进入主题<span aria-hidden="true"> →</span></a>
       </article>
       {{- end }}
     </div>
