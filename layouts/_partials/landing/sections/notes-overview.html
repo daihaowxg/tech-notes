@@ -1,0 +1,56 @@
+{{- $page := .page -}}
+{{- $data := .data -}}
+{{- $id := .id -}}
+{{- $notesRoot := site.GetPage "/notes" -}}
+{{- if $notesRoot -}}
+  {{- $topics := $notesRoot.Sections.ByWeight -}}
+  {{- if gt (len $topics) 0 -}}
+<section id="{{ $id }}-topics" class="td-landing-section td-landing-cards-section" aria-labelledby="{{ $id }}-topics-title">
+  <div class="td-site-container">
+    {{- partial "landing/heading.html" (dict "page" $page "data" (dict "eyebrow" ($data.topics_eyebrow | default "主题目录") "title" ($data.topics_title | default "知识分区")) "id" (printf "%s-topics" $id)) }}
+    <div class="td-landing-card-grid" style="--td-columns: {{ $data.topics_columns | default 3 }}">
+      {{- range $topics }}
+      {{- $count := len .RegularPagesRecursive }}
+      <article class="td-landing-card">
+        <p class="td-landing-card__meta">{{ $count }} 篇笔记</p>
+        <h3>{{ .Title }}</h3>
+        {{- with .Description }}
+        <div class="td-landing-card__description"><p>{{ . }}</p></div>
+        {{- end }}
+        <a class="td-landing-card__link" href="{{ .RelPermalink }}">进入主题<span aria-hidden="true"> →</span></a>
+      </article>
+      {{- end }}
+    </div>
+  </div>
+</section>
+  {{- end -}}
+
+  {{- $recentLimit := $data.recent_limit | default 10 -}}
+  {{- $recentPages := first $recentLimit (sort $notesRoot.RegularPagesRecursive "Lastmod" "desc") -}}
+  {{- if gt (len $recentPages) 0 -}}
+<section id="{{ $id }}-recent" class="td-landing-section tn-recent-section" aria-labelledby="{{ $id }}-recent-title">
+  <div class="td-site-container">
+    {{- partial "landing/heading.html" (dict "page" $page "data" (dict "eyebrow" ($data.recent_eyebrow | default "动态") "title" ($data.recent_title | default "最近更新")) "id" (printf "%s-recent" $id)) }}
+    <ul class="tn-recent-list">
+      {{- range $recentPages }}
+      {{- $updated := .Lastmod -}}
+      {{- if $updated.IsZero }}{{ $updated = .Date }}{{ end -}}
+      <li class="tn-recent-item">
+        <a class="tn-recent-item__title" href="{{ .RelPermalink }}">{{ .Title }}</a>
+        <div class="tn-recent-item__meta">
+          {{- with .CurrentSection }}
+            {{- if ne .RelPermalink $notesRoot.RelPermalink }}
+          <span class="tn-recent-item__topic">{{ .LinkTitle }}</span>
+            {{- end }}
+          {{- end }}
+          {{- if not $updated.IsZero }}
+          <time class="tn-recent-item__date" datetime="{{ $updated.Format "2006-01-02" }}">{{ $updated.Format "2006-01-02" }}</time>
+          {{- end }}
+        </div>
+      </li>
+      {{- end }}
+    </ul>
+  </div>
+</section>
+  {{- end -}}
+{{- end -}}

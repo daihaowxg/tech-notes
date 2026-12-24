@@ -1,0 +1,22 @@
+sections:
+  - hero
+  - key: notes_overview
+    partial: landing/sections/notes-overview.html
+
+hero:
+  align: start
+  eyebrow: 个人技术笔记 · 持续沉淀
+  title_lines:
+    - words: [{ text: Tech Notes }]
+  lead: 记录工程实践、底层原理、排障复盘与工具链速查。按主题自由组织，支持离线全文搜索、静态反向链接、Mermaid 图表与 KaTeX 公式。
+  actions:
+    - { label: 浏览全部笔记, url: notes/, icon: fa-solid fa-book-open, style: primary }
+    - { label: 按标签检索, url: tags/, icon: fa-solid fa-tags, style: ghost }
+
+notes_overview:
+  topics_eyebrow: 主题目录
+  topics_title: 知识分区
+  topics_columns: 3
+  recent_eyebrow: 动态
+  recent_title: 最近更新
+  recent_limit: 10
