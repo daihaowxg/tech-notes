@@ -25,14 +25,20 @@
 ## 命令与验证
 
 ```bash
-# 本地实时预览（--renderToMemory 避免污染磁盘 public/）
-hugo serve --renderToMemory
-
-# 预览包含 draft: true 的草稿
-hugo serve --renderToMemory -D
+# 本地实时预览（--renderToMemory 避免污染磁盘 public/，--disableFastRender 避免侧边栏与反向链接缓存陈旧）
+hugo serve --renderToMemory -D --disableFastRender --port 1313
 
 # 站点底线校验（静态检查 + 隔离生产构建 + 站内断链/断锚审计）
 python3 scripts/check_site.py
 ```
+
+## 本地预览与交付流程
+
+- **本机环境覆盖**：若仓库根目录存在未追踪的 `AGENTS.local.md`（参考模板 [AGENTS.local.example.md](./AGENTS.local.example.md)，已由 `.gitignore` 忽略），优先按其中记录的本机预览服务、端口与启停方式操作。
+- **先本地预览再推送**：修改笔记（或联动修改 `../tech-labs`）后，按以下顺序交付：
+  1. 执行 `python3 scripts/check_site.py`（若联动改动 `tech-labs`，同步执行对应实验验证与 `python3 ../tech-labs/scripts/check_labs.py --notes-dir .`）。
+  2. 仅在本地提交（**默认不自动 `git push`**，除非用户明确要求直接推送）。
+  3. 确认本地预览地址（默认 `http://localhost:1313/tech-notes/`，或以 `AGENTS.local.md` 为准）正在为本仓提供服务，并在回复中给出**本次新增/修改页面的精确本地预览 URL**（如 `http://localhost:1313/tech-notes/notes/<topic>/<slug>/`）。
+  4. 待用户在本地预览确认无误后再执行 `git push`（含配套 `tech-labs` 提交）并跟踪 GitHub Pages 部署结果。
 
 - **Git 提交**：采用 `type(scope): 中文描述`（如 `docs(backend): 补充 Spring 事务传播笔记`），专有名词、命令与路径保留原文。

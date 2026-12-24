@@ -3,6 +3,9 @@
 /resources/_gen/
 .hugo_build.lock
 
+# Local machine overrides (never commit)
+/AGENTS.local.md
+
 # OS & editor files
 .DS_Store
 Thumbs.db
