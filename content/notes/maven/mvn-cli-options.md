@@ -8,7 +8,7 @@ draft: false
 
 ## 原始疑问与现场 {#original-context}
 
-> 「`mvn -q clean compile -Pprod`，`-q` 是啥意思？」
+> 「`mvn -q clean compile -Pprod` 里的 `-q` 是什么意思？」
 
 **当时现场**（2026-12-24，macOS）：在 `tech-labs` 的 [maven/profiles/step-01-basic](https://github.com/daihaowxg/tech-labs/tree/main/maven/profiles/step-01-basic) 练习 Maven profiles，照着 [step 1 README](https://github.com/daihaowxg/tech-labs/blob/main/maven/profiles/step-01-basic/README.md) 执行 `mvn -q clean compile -Pprod` 时，对 `-q` 产生疑问。本机环境为 Maven 3.9.9、JDK 21.0.9（Temurin）。
 

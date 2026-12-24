@@ -8,9 +8,9 @@ draft: false
 
 ## 原始疑问与现场 {#original-context}
 
-> 「`java -cp target/classes ...`，`-cp` 啥意思？」
+> 「`java -cp target/classes io.github.daihaowxg.mavenprofiles.ProfileDemoApp` 里的 `-cp` 是什么意思？」
 
-**当时现场**（2026-12-24，macOS）：在 `tech-labs` 的 [maven/profiles/step-01-basic](https://github.com/daihaowxg/tech-labs/tree/main/maven/profiles/step-01-basic) 练习 Maven profiles，照 [step 1 README](https://github.com/daihaowxg/tech-labs/blob/main/maven/profiles/step-01-basic/README.md) 先执行 `mvn -q clean compile -Pprod`，再执行 `java -cp target/classes io.github.daihaowxg.mavenprofiles.ProfileDemoApp` 时，对 `-cp` 产生疑问。本机环境为 Maven 3.9.9、JDK 21.0.9（Temurin）。
+**当时现场**（2026-12-24，macOS）：在 `tech-labs` 的 [maven/profiles/step-01-basic](https://github.com/daihaowxg/tech-labs/tree/main/maven/profiles/step-01-basic) 练习 Maven profiles，照着 [step 1 README](https://github.com/daihaowxg/tech-labs/blob/main/maven/profiles/step-01-basic/README.md) 先执行 `mvn -q clean compile -Pprod`，再执行 `java -cp target/classes io.github.daihaowxg.mavenprofiles.ProfileDemoApp` 时，对 `-cp` 产生疑问。本机环境为 Maven 3.9.9、JDK 21.0.9（Temurin）。
 
 ## 一句话结论 {#tldr}
 
